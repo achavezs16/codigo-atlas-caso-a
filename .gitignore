@@ -1,2 +1,5 @@
 BACKEND/node_modules
 FRONTEND/node_modules
+# Test coverage and local files
+coverage/
+.DS_Store
