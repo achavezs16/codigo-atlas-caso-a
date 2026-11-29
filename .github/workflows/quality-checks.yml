@@ -1,0 +1,145 @@
+
+name: Atlas - Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - 'testing/**'
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  backend-unit-tests:
+    name: Backend - Jest
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: BACKEND
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: BACKEND/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests and coverage
+        run: npm run test:coverage -- --runInBand
+
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: BACKEND/coverage/
+          retention-days: 30
+
+  frontend-unit-tests:
+    name: Frontend - Vitest
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: FRONTEND
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: FRONTEND/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests and coverage
+        run: npm run test:coverage -- --coverage.reportOnFailure
+
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: FRONTEND/coverage/
+          retention-days: 30
+
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+
+    needs:
+      - backend-unit-tests
+      - frontend-unit-tests
+
+    if: ${{ always() }}
+
+    steps:
+      - name: Validate unit test results
+        env:
+          BACKEND_RESULT: ${{ needs.backend-unit-tests.result }}
+          FRONTEND_RESULT: ${{ needs.frontend-unit-tests.result }}
+        run: |
+          echo "Backend result: $BACKEND_RESULT"
+          echo "Frontend result: $FRONTEND_RESULT"
+
+          if [ "$BACKEND_RESULT" != "success" ] || [ "$FRONTEND_RESULT" != "success" ]; then
+            echo "::error::Quality Gate failed. Delivery blocked."
+            exit 1
+          fi
+
+          echo "Quality Gate passed."
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+
+    needs: quality-gate
+
+    defaults:
+      run:
+        working-directory: FRONTEND
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+          cache-dependency-path: FRONTEND/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-frontend-build
+          path: FRONTEND/dist/
+          retention-days: 30
