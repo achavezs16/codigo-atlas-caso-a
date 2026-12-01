@@ -1,0 +1,17 @@
+.git
+**/.DS_Store
+
+**/node_modules
+**/coverage
+
+.env
+**/.env
+**/.env.*
+
+AUTOMATED_TESTS/reports
+AUTOMATED_TESTS/reports-a
+AUTOMATED_TESTS/playwright-report
+AUTOMATED_TESTS/test-results
+
+FRONTEND/dist
+AUTOMATED_TESTS/reports-container/

@@ -3,3 +3,11 @@ FRONTEND/node_modules
 # Test coverage and local files
 coverage/
 .DS_Store
+
+# Automated testing dependencies and generated reports
+AUTOMATED_TESTS/node_modules/
+AUTOMATED_TESTS/reports/
+AUTOMATED_TESTS/reports-a/
+AUTOMATED_TESTS/playwright-report/
+AUTOMATED_TESTS/test-results/
+AUTOMATED_TESTS/reports-container/

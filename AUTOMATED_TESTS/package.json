@@ -1,0 +1,23 @@
+{
+  "name": "atlas-security-and-e2e",
+  "version": "1.0.0",
+  "description": "Pruebas de seguridad (Jest + OWASP ZAP) y pruebas automatizadas con scrappers (Playwright) para Atlas",
+  "private": true,
+  "scripts": {
+    "test:security": "jest --config jest.security.config.js",
+    "test:security:zap": "jest --config jest.zap.config.js",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "scrape:demo": "node e2e-scraper/demo-showcase-scraper.js",
+    "scrape:security": "node e2e-scraper/security-scraper.js",
+    "scrape:openapi": "node e2e-scraper/openapi-scraper.js",
+    "scrape:surface": "node e2e-scraper/dom-surface-scraper.js",
+    "scrape:all": "npm run scrape:security && npm run scrape:openapi && npm run scrape:surface",
+    "report:e2e": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.51.1",
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
